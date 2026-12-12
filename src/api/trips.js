@@ -17,6 +17,7 @@ import {
   updateDoc,
   deleteDoc,
   deleteField,
+  getDocsFromServer,
   serverTimestamp,
 } from "firebase/firestore";
 import { db, auth } from "@/api/firebase";
@@ -130,6 +131,17 @@ export async function warmTrip(tripId) {
     ["days", "notes", "photos"].map((name) => readDocs(collection(db, "trips", tripId, name)))
   );
   return photos.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+// The refresh button: bring the trip list and one trip into the cache from the
+// server itself. Unlike readDocs it never settles for the cache — it throws.
+export async function pullTrip(tripId) {
+  await Promise.all([
+    getDocsFromServer(collection(db, "trips")),
+    ...["days", "notes", "photos"].map((name) =>
+      getDocsFromServer(collection(db, "trips", tripId, name))
+    ),
+  ]);
 }
 
 // { [dateKey]: { city, sections } }

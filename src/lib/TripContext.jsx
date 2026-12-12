@@ -13,8 +13,9 @@ import {
   saveDay,
   ensureSeeded,
   warmTrip,
+  pullTrip,
 } from "@/api/trips";
-import { setActiveTripId } from "@/api/entities";
+import { getActiveTripId, setActiveTripId } from "@/api/entities";
 import { isOnline } from "@/api/offline";
 import { driveImageUrl } from "@/api/drive";
 import { syncTripFolder } from "@/api/tripFolders";
@@ -152,6 +153,17 @@ export function TripProvider({ children }) {
     }
   }, []);
 
+  // The refresh button: everything anew from the server, with the current plan
+  // left on screen meanwhile. Throws when the server can't be reached.
+  const refreshTrip = useCallback(
+    async (id) => {
+      await pullTrip(id);
+      const [fresh] = await Promise.all([listDays(id), refresh()]);
+      if (getActiveTripId() === id) setDays(fresh);
+    },
+    [refresh]
+  );
+
   // One-off: fill the family's test trip with demo content (lib/demoTrip.js),
   // then reload the list and, if it is open, its days.
   const demoTried = useRef(false);
@@ -260,6 +272,7 @@ export function TripProvider({ children }) {
     days,
     daysLoading,
     openTrip,
+    refreshTrip,
     saveDayPlan,
     addTrip,
     editTrip,

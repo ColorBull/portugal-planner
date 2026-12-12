@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { BookOpen, ChevronLeft, ChevronRight, Lock, LockOpen, Trophy } from "lucide-react";
+import { BookOpen, Check, ChevronLeft, ChevronRight, Lock, LockOpen, RefreshCw, Trophy } from "lucide-react";
 import { useTrips } from "@/lib/TripContext";
 import { buildDays, tripYearLabel } from "@/lib/tripDays";
 import DayPlanModal from "@/components/DayPlanModal";
@@ -11,6 +11,8 @@ import { SUMMARY_KEY } from "@/lib/tripSummary";
 import CountryFlag from "@/components/CountryFlag";
 import { tripCountry, countryLabel } from "@/lib/countries";
 import { useAuth } from "@/lib/AuthContext";
+import { loadGis } from "@/api/googleToken";
+import { isOnline } from "@/api/offline";
 import { requestFolderAccess } from "@/api/tripFolders";
 import {
   isTripLocked,
@@ -41,6 +43,7 @@ export default function Home() {
     trips,
     loading,
     openTrip,
+    refreshTrip,
     tripId,
     days,
     daysLoading,
@@ -49,7 +52,7 @@ export default function Home() {
     saveTripExport,
     saveTripSummary,
   } = useTrips();
-  const { user } = useAuth();
+  const { user, ensureDriveAccess } = useAuth();
 
   const [selectedKey, setSelectedKey] = useState(null);
   // "?view=summary" (the rating badge in the trip list) opens the summary page.
@@ -87,6 +90,43 @@ export default function Home() {
   useEffect(() => {
     if (trip && user && !lockedOut) requestFolderAccess(trip).catch(console.warn);
   }, [trip, user, lockedOut]);
+
+  // Google's script is ready before the refresh tap, or its window gets blocked.
+  useEffect(() => {
+    loadGis().catch(() => {});
+  }, []);
+
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshed, setRefreshed] = useState(false);
+
+  const refreshAll = async () => {
+    if (!isOnline()) return alert(t("Нет подключения к интернету."));
+    setRefreshing(true);
+    // Google first, while the tap still counts; the data doesn't wait for its window.
+    const google = ensureDriveAccess();
+    const data = refreshTrip(trip.id).then(
+      () => true,
+      (e) => {
+        console.error(e);
+        return false;
+      }
+    );
+    const [googleOk, dataOk] = await Promise.all([google, data]);
+    setRefreshing(false);
+    if (googleOk && dataOk) {
+      setRefreshed(true);
+      setTimeout(() => setRefreshed(false), 1800);
+      return;
+    }
+    alert(
+      [
+        !dataOk && t("Не удалось обновить данные. Попробуйте ещё раз."),
+        !googleOk && t("Не удалось подключить Google Drive. Попробуйте ещё раз."),
+      ]
+        .filter(Boolean)
+        .join("\n")
+    );
+  };
 
   const tripDays = useMemo(
     () => (trip ? buildDays(trip.startDate, trip.endDate) : []),
@@ -138,6 +178,22 @@ export default function Home() {
 
       {trip && !lockedOut && (
         <div className="fixed end-3 top-[max(0.75rem,env(safe-area-inset-top))] z-40 flex gap-2">
+          {ready && (
+            <button
+              type="button"
+              onClick={refreshAll}
+              disabled={refreshing}
+              className="grid h-10 w-10 place-items-center rounded-full bg-white/90 text-[#2c5f8a] shadow-sm ring-1 ring-black/5 transition hover:bg-white"
+              aria-label={t("Обновить данные и подключение к Google")}
+              title={t("Обновить данные и подключение к Google")}
+            >
+              {refreshed ? (
+                <Check className="h-4 w-4" />
+              ) : (
+                <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+              )}
+            </button>
+          )}
           {ready && (
             <button
               type="button"

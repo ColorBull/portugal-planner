@@ -99,6 +99,7 @@ export default {
   "Не удалось загрузить поездки.": "Couldn’t load the trips.",
   "Не удалось загрузить файл. ": "Couldn’t upload the file. ",
   "Не удалось перенести поездку в архив.": "Couldn’t move the trip to the archive.",
+  "Не удалось обновить данные. Попробуйте ещё раз.": "Couldn’t refresh the data. Please try again.",
   "Не удалось подключить Google Drive. Попробуйте ещё раз.": "Couldn’t connect Google Drive. Please try again.",
   "Не удалось снять блокировку.": "Couldn’t remove the lock.",
   "Не удалось сохранить PIN-код.": "Couldn’t save the PIN.",
@@ -126,6 +127,7 @@ export default {
   "Новая поездка": "New trip",
   "Новый PIN-код": "New PIN",
   "Обновить": "Update",
+  "Обновить данные и подключение к Google": "Refresh the data and the Google connection",
   "Обновлено: {date}. Документ создан автоматически из приложения Portugal Planner — правьте план там, а не здесь.":
     "Updated: {date}. This document was generated automatically by the Portugal Planner app — edit the plan there, not here.",
   "Общая стоимость по плану": "Total cost per plan",

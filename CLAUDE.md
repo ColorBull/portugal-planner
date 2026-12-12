@@ -314,6 +314,13 @@ the end of the "⋯" menu for what is set (price, time, address) plus the item i
 note) still shows. `formatMoney` joins amount and currency with a non-breaking space so
 they never wrap apart.
 
+## Refresh button
+
+Left of the book button in the trip header (`refreshAll` in `Home.jsx`): renews
+Drive access if it has run out, and `refreshTrip` (`TripContext`) re-reads the trip
+list, days, notes and photos from the server (`pullTrip` — never settles for the
+cache, so the tick means it really is current). Calendar access is separate.
+
 ## NotebookLM export
 
 The book button in the trip header (`TripExportDialog.jsx`) writes the whole
