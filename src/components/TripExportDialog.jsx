@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Copy, ExternalLink } from "lucide-react";
 import Sheet, { SheetButton, SheetGroup } from "@/components/Sheet";
 import { TripNote, TripPhoto } from "@/api/entities";
 import { saveGoogleDoc } from "@/api/drive";
+import { loadGis } from "@/api/googleToken";
 import { tripUploadFolder } from "@/api/tripFolders";
 import { isOnline } from "@/api/offline";
 import { buildTripHtml, tripDocName } from "@/lib/tripExport";
+import { useAuth } from "@/lib/AuthContext";
 import { t, localeTag } from "@/lib/i18n";
 
 // Export a trip to one Google Doc in the shared Drive folder, for NotebookLM.
@@ -14,6 +16,7 @@ import { t, localeTag } from "@/lib/i18n";
 // No open animation: see CLAUDE.md (black frame).
 
 export default function TripExportDialog({ trip, days, onSaved, onClose }) {
+  const { ensureDriveAccess } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -22,11 +25,22 @@ export default function TripExportDialog({ trip, days, onSaved, onClose }) {
   const docUrl = docId ? `https://docs.google.com/document/d/${docId}/edit` : "";
   const when = trip.export_date ? new Date(trip.export_date).toLocaleString(localeTag()) : null;
 
+  // Ready before the tap: loading it after would use up the gesture Google's window needs.
+  useEffect(() => {
+    loadGis().catch(() => {});
+  }, []);
+
   const run = async () => {
     if (!isOnline()) return setError(t("Нет подключения к интернету."));
     setBusy(true);
     setError(null);
     try {
+      // First, while the tap still counts: after other awaits the browser blocks Google's window.
+      if (!(await ensureDriveAccess())) {
+        throw new Error(
+          t("Доступ к Google Drive не подтверждён. Нажмите ещё раз и в окне Google разрешите доступ, отметив галочку Drive.")
+        );
+      }
       const [notes, photos] = await Promise.all([TripNote.filter(), TripPhoto.filter()]);
       const html = buildTripHtml({ trip, days, notes, photos });
       const folderId = await tripUploadFolder(trip);

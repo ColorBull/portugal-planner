@@ -147,7 +147,7 @@ async function token() {
   const fresh = await reauthorize();
   if (!fresh) {
     throw new Error(
-      t("Доступ к Google Drive не подтверждён. Нажмите «Фото» или «Документ» ещё раз и разрешите доступ.")
+      t("Доступ к Google Drive не подтверждён. Нажмите ещё раз и в окне Google разрешите доступ, отметив галочку Drive.")
     );
   }
   return fresh;

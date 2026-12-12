@@ -57,8 +57,8 @@ export default {
   "Документ уже создан{when}. После изменений в плане нажмите «Обновить» — ссылка останется той же.":
     "The document has been created{when}. After changing the plan, press “Update” — the link stays the same.",
   "Достопримечательность": "Sight",
-  "Доступ к Google Drive не подтверждён. Нажмите «Фото» или «Документ» ещё раз и разрешите доступ.":
-    "Google Drive access wasn’t confirmed. Press “Photo” or “Document” again and allow access.",
+  "Доступ к Google Drive не подтверждён. Нажмите ещё раз и в окне Google разрешите доступ, отметив галочку Drive.":
+    "Google Drive access wasn’t confirmed. Press again and allow access in the Google window, ticking the Drive box.",
   "Загрузка…": "Loading…",
   "Закрыта PIN-кодом": "Locked with a PIN",
   "Закрыть": "Close",
