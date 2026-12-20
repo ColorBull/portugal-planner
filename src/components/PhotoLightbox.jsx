@@ -122,7 +122,7 @@ export default function PhotoLightbox({ src, previewSrc, onClose }) {
           e.stopPropagation();
           onClose();
         }}
-        className="absolute top-4 end-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/15 text-white/90 transition hover:bg-white/25"
+        className="absolute top-4 end-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-black/60 text-white shadow-md ring-1 ring-white/30 transition hover:bg-black/75"
         aria-label={t("Закрыть")}
       >
         <X className="h-5 w-5" />
